@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useAuth } from './context/AuthContext'
 import { useTema } from './context/ThemeContext'
 import { useTransacciones, type NuevaTx } from './hooks/useTransacciones'
-import { supabase } from './lib/supabase'
+import { supabase, faltanClaves } from './lib/supabase'
 import { hoyISO, mesActual, mesLegible } from './lib/format'
 import type { Transaccion } from './constants/categorias'
 import { Login } from './screens/Login'
@@ -13,6 +13,29 @@ import { NavInferior, type Pestana } from './components/NavInferior'
 
 export default function App() {
   const { session, cargando } = useAuth()
+
+  // Si faltan las variables de entorno, mostramos una guía en vez de pantalla en blanco
+  if (faltanClaves) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center px-6 text-center safe-top safe-bottom">
+        <div className="mx-auto max-w-sm rounded-2xl border border-borde bg-surface p-6">
+          <h1 className="text-lg font-semibold">Falta configurar Supabase</h1>
+          <p className="mt-2 text-sm text-secundario">
+            No se encontraron las variables de entorno. En Vercel ve a
+            <span className="text-principal"> Settings → Environment Variables</span> y agrega,
+            para el entorno <span className="text-principal">Production</span>:
+          </p>
+          <ul className="mt-3 space-y-1 text-left text-sm text-principal">
+            <li>· <code>VITE_SUPABASE_URL</code></li>
+            <li>· <code>VITE_SUPABASE_ANON_KEY</code></li>
+          </ul>
+          <p className="mt-3 text-xs text-tenue">
+            Luego vuelve a desplegar (Redeploy) para que tomen efecto.
+          </p>
+        </div>
+      </div>
+    )
+  }
 
   if (cargando) {
     return (
