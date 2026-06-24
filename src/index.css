@@ -1,0 +1,99 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ----------------------------------------------------------------------------
+   DESIGN TOKENS
+   Modo oscuro por defecto (clase .dark en <html>). Modo claro en :root sin .dark.
+---------------------------------------------------------------------------- */
+:root {
+  /* MODO CLARO */
+  --c-base: #FAFAFA;
+  --c-surface: #FFFFFF;
+  --c-elevated: #FFFFFF;
+  --c-border: #E4E4E7;
+  --c-text: #18181B;
+  --c-text-2: #52525B;
+  --c-text-3: #A1A1AA;
+  --c-accent: #7C3AED;
+  --c-accent-hover: #6D28D9;
+  --c-accent-bg: rgba(124, 58, 237, 0.08);
+  /* Sombras muy suaves solo en claro */
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.dark {
+  /* MODO OSCURO (default) */
+  --c-base: #0D0E12;
+  --c-surface: #16171B;
+  --c-elevated: #1C1D22;
+  --c-border: #26272E;
+  --c-text: #E7E7EA;
+  --c-text-2: #9B9BA3;
+  --c-text-3: #6B6B73;
+  --c-accent: #8B5CF6;
+  --c-accent-hover: #7C3AED;
+  --c-accent-bg: rgba(139, 92, 246, 0.12);
+  /* En oscuro no usamos sombras, usamos bordes sutiles */
+  --shadow-card: none;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: var(--c-base);
+  color: var(--c-text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Los montos siempre con números tabulares para que aliñen bien */
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+/* Áreas seguras (notch / barras del sistema) */
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Oculta scrollbar en filas de chips horizontales */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Animación sutil al guardar / aparecer toast */
+@keyframes pop {
+  0% { transform: scale(0.96); }
+  50% { transform: scale(1.02); }
+  100% { transform: scale(1); }
+}
+.animate-pop {
+  animation: pop 200ms ease-out;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-toast {
+  animation: toast-in 180ms ease-out;
+}
