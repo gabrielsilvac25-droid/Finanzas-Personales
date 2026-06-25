@@ -107,33 +107,35 @@ export function Captura({
   }
 
   return (
-    <div className="mx-auto max-w-md px-5 pb-40 safe-top">
-      {/* MONTO protagonista */}
-      <div className="pt-6 pb-4 text-center">
-        <div className="flex items-baseline justify-center gap-1">
-          <span className="text-3xl font-medium text-tenue">$</span>
+    <div className="mx-auto max-w-md px-5 pb-40">
+      {/* MONTO + toggle: STICKY arriba para que el número siempre se vea al teclear */}
+      <div className="sticky top-0 z-sticky -mx-5 bg-base/95 px-5 pb-3 pt-2 backdrop-blur safe-top">
+        <div className="flex items-baseline justify-center gap-1 py-1">
+          <span className="text-2xl font-medium text-tenue">$</span>
           <span
-            className={`tabular text-6xl font-semibold tracking-tight ${
+            className={`tabular text-5xl font-semibold tracking-tight ${
               montoNum > 0 ? 'text-principal' : 'text-tenue'
             }`}
           >
             {monto === '' ? '0' : miles(montoNum) + (monto.endsWith('.') ? '.' : '')}
           </span>
         </div>
+
+        {/* Gasto / Ingreso */}
+        <div className="mt-2">
+          <SegmentedControl<Tipo>
+            opciones={[
+              { valor: 'Gasto', etiqueta: 'Gasto' },
+              { valor: 'Ingreso', etiqueta: 'Ingreso' },
+            ]}
+            valor={tipo}
+            onChange={cambiarTipo}
+          />
+        </div>
       </div>
 
-      {/* Gasto / Ingreso */}
-      <SegmentedControl<Tipo>
-        opciones={[
-          { valor: 'Gasto', etiqueta: 'Gasto' },
-          { valor: 'Ingreso', etiqueta: 'Ingreso' },
-        ]}
-        valor={tipo}
-        onChange={cambiarTipo}
-      />
-
-      {/* Categorías como chips */}
-      <div className="mt-4 flex flex-wrap gap-2">
+      {/* Categorías como chips en una sola fila con scroll horizontal (ahorra alto) */}
+      <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5">
         {cats.map((c) => {
           const sel = c.nombre === categoria
           return (
@@ -141,7 +143,7 @@ export function Captura({
               key={c.nombre}
               type="button"
               onClick={() => elegirCategoria(c.nombre)}
-              className={`flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm transition ${
+              className={`flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-sm transition ${
                 sel
                   ? 'border-acento bg-acento-bg text-principal'
                   : 'border-borde bg-surface text-secundario active:bg-elevated'
@@ -156,7 +158,7 @@ export function Captura({
 
       {/* Necesario / Innecesario (solo en gastos) */}
       {tipo === 'Gasto' && (
-        <div className="mt-4">
+        <div className="mt-3">
           <SegmentedControl
             opciones={[
               { valor: 'Necesario', etiqueta: 'Necesario' },
@@ -198,12 +200,12 @@ export function Captura({
       )}
 
       {/* Teclado numérico */}
-      <div className="mt-5">
+      <div className="mt-3">
         <TecladoNumerico onTecla={tecla} />
       </div>
 
       {/* Más detalles (colapsado) */}
-      <div className="mt-4">
+      <div className="mt-3">
         <button
           type="button"
           onClick={() => setAbierto((a) => !a)}

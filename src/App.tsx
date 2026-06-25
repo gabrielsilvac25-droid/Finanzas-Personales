@@ -132,7 +132,7 @@ function AppPrivada() {
       {pestana === 'capturar' ? (
         <Captura itemsHoy={itemsHoy} onGuardar={guardar} onEditar={setEditando} />
       ) : (
-        <Resumen items={items} meses={meses} mesSel={mesSel} onMes={setMesSel} />
+        <Resumen items={items} meses={meses} mesSel={mesSel} onMes={setMesSel} onEditar={setEditando} />
       )}
 
       <NavInferior activa={pestana} onCambio={setPestana} />

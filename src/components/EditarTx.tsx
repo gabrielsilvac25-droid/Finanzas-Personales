@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { pesos } from '../lib/format'
 import {
   CATEGORIAS_GASTO,
   CATEGORIAS_INGRESO,
@@ -22,19 +21,27 @@ export function EditarTx({
   onGuardar: (id: string, cambios: Partial<NuevaTx>) => Promise<unknown>
   onBorrar: (id: string) => Promise<unknown>
 }) {
+  const [monto, setMonto] = useState(String(tx.monto))
   const [categoria, setCategoria] = useState(tx.categoria)
+  const [clasif, setClasif] = useState(tx.clasificacion)
+  const [importancia, setImportancia] = useState<number | null>(tx.importancia)
   const [concepto, setConcepto] = useState(tx.concepto ?? '')
   const [metodo, setMetodo] = useState<Metodo>(tx.metodo ?? 'Nu')
   const [fecha, setFecha] = useState(tx.fecha)
   const [ocupado, setOcupado] = useState(false)
 
   const cats = tx.tipo === 'Gasto' ? CATEGORIAS_GASTO : CATEGORIAS_INGRESO
+  const montoNum = Number(monto) || 0
 
   async function guardar() {
+    if (montoNum <= 0) return
     setOcupado(true)
     try {
       await onGuardar(tx.id, {
+        monto: montoNum,
         categoria,
+        clasificacion: clasif,
+        importancia: clasif === 'Innecesario' ? importancia : null,
         concepto: concepto.trim() || null,
         metodo,
         fecha,
@@ -61,16 +68,29 @@ export function EditarTx({
       {/* Fondo */}
       <div className="absolute inset-0 z-backdrop bg-black/50" onClick={onCerrar} />
 
-      {/* Hoja */}
-      <div className="relative z-modal w-full max-w-md rounded-t-2xl border-t border-borde bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+      {/* Hoja (con scroll interno por si crece el contenido) */}
+      <div className="relative z-modal max-h-[88vh] w-full max-w-md overflow-y-auto rounded-t-2xl border-t border-borde bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <div className="mb-4 flex items-center justify-between">
           <h3 className="text-base font-semibold">Editar movimiento</h3>
-          <span className="tabular text-lg font-semibold">
-            {tx.tipo === 'Ingreso' ? '+' : '−'}{pesos(tx.monto)}
-          </span>
+          <span className="text-xs text-tenue">{tx.tipo}</span>
         </div>
 
         <div className="space-y-4">
+          {/* Monto editable */}
+          <div>
+            <p className="mb-2 text-xs text-tenue">Monto</p>
+            <div className="flex items-center gap-2 rounded-xl border border-borde bg-base px-4 py-3 focus-within:border-acento">
+              <span className="text-lg text-tenue">$</span>
+              <input
+                type="number"
+                inputMode="decimal"
+                value={monto}
+                onChange={(e) => setMonto(e.target.value)}
+                className="tabular w-full bg-transparent text-lg font-semibold text-principal outline-none"
+              />
+            </div>
+          </div>
+
           {/* Categoría */}
           <div>
             <p className="mb-2 text-xs text-tenue">Categoría</p>
@@ -93,6 +113,46 @@ export function EditarTx({
               })}
             </div>
           </div>
+
+          {/* Clasificación + importancia (solo en gastos) */}
+          {tx.tipo === 'Gasto' && (
+            <div>
+              <p className="mb-2 text-xs text-tenue">Clasificación</p>
+              <div className="flex gap-2">
+                {['Necesario', 'Innecesario', 'Por revisar'].map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => {
+                      setClasif(c)
+                      setImportancia(c === 'Innecesario' ? importancia ?? 1 : null)
+                    }}
+                    className={`flex-1 rounded-full border py-2 text-xs font-medium transition ${
+                      clasif === c ? 'border-acento bg-acento-bg text-principal' : 'border-borde bg-base text-secundario'
+                    }`}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
+              {clasif === 'Innecesario' && (
+                <div className="mt-2 flex gap-2">
+                  {[1, 2, 3].map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      onClick={() => setImportancia(n)}
+                      className={`flex-1 rounded-full border py-2 text-sm font-medium transition ${
+                        importancia === n ? 'border-acento bg-acento text-white' : 'border-borde bg-base text-secundario'
+                      }`}
+                    >
+                      {n}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           <input
             type="text"
@@ -139,7 +199,7 @@ export function EditarTx({
             <button
               type="button"
               onClick={guardar}
-              disabled={ocupado}
+              disabled={ocupado || montoNum <= 0}
               className="flex-1 rounded-xl bg-acento py-3 font-semibold text-white transition active:scale-[0.98] disabled:opacity-50"
             >
               Guardar cambios

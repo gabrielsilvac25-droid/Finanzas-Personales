@@ -1,9 +1,10 @@
 import { useMemo } from 'react'
 import { BarChart, Bar, XAxis, YAxis, Cell, ResponsiveContainer, Tooltip } from 'recharts'
 import { Card } from '../components/Card'
-import { pesos } from '../lib/format'
+import { pesos, fechaCorta } from '../lib/format'
 import { colorCategoria, type Transaccion } from '../constants/categorias'
 import { calcularResumen, type Salud } from '../lib/calculos'
+import { exportarCSV } from '../lib/exportar'
 
 // Color e icono del semáforo de salud
 const SALUD_COLOR: Record<Salud, string> = {
@@ -17,11 +18,13 @@ export function Resumen({
   meses,
   mesSel,
   onMes,
+  onEditar,
 }: {
   items: Transaccion[]
   meses: string[]
   mesSel: string
   onMes: (m: string) => void
+  onEditar: (tx: Transaccion) => void
 }) {
   const r = useMemo(() => calcularResumen(items), [items])
 
@@ -31,9 +34,10 @@ export function Resumen({
 
   return (
     <div className="mx-auto max-w-md px-5 pb-28 pt-6 safe-top">
-      {/* Selector de mes */}
-      <div className="no-scrollbar mb-5 flex gap-2 overflow-x-auto">
-        {meses.map((m) => {
+      {/* Selector de mes + exportar */}
+      <div className="mb-4 flex items-center gap-2">
+        <div className="no-scrollbar flex flex-1 gap-2 overflow-x-auto">
+          {meses.map((m) => {
           const sel = m === mesSel
           return (
             <button
@@ -44,10 +48,26 @@ export function Resumen({
                 sel ? 'border-acento bg-acento-bg text-principal' : 'border-borde bg-surface text-secundario'
               }`}
             >
-              {etiquetaMesCorta(m)}
-            </button>
-          )
-        })}
+                {etiquetaMesCorta(m)}
+              </button>
+            )
+          })}
+        </div>
+        {/* Exportar a CSV (se abre en Excel / Google Sheets) */}
+        <button
+          type="button"
+          onClick={() => exportarCSV(items, mesSel)}
+          disabled={items.length === 0}
+          aria-label="Exportar a Excel"
+          className="flex shrink-0 items-center gap-1.5 rounded-full border border-borde bg-surface px-3 py-2 text-sm text-secundario transition active:bg-elevated disabled:opacity-40"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          Exportar
+        </button>
       </div>
 
       {items.length === 0 ? (
@@ -203,6 +223,31 @@ export function Resumen({
               </ResponsiveContainer>
             </Card>
           )}
+
+          {/* Movimientos del mes (tocar para editar/corregir cualquier día) */}
+          <Card>
+            <p className="mb-2 text-sm font-medium text-secundario">Movimientos del mes</p>
+            <ul className="-mx-2">
+              {items.map((t) => (
+                <li key={t.id}>
+                  <button
+                    type="button"
+                    onClick={() => onEditar(t)}
+                    className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left transition active:bg-elevated"
+                  >
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: colorCategoria(t.categoria) }} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-principal">{t.concepto || t.categoria}</span>
+                      <span className="text-xs text-tenue">{fechaCorta(t.fecha)} · {t.categoria}</span>
+                    </span>
+                    <span className={`tabular shrink-0 font-medium ${t.tipo === 'Ingreso' ? 'text-verde' : 'text-principal'}`}>
+                      {t.tipo === 'Ingreso' ? '+' : '−'}{pesos(t.monto)}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </Card>
         </div>
       )}
     </div>

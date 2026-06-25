@@ -13,7 +13,7 @@ export function TecladoNumerico({
           key={t}
           type="button"
           onClick={() => onTecla(t)}
-          className="flex h-14 items-center justify-center rounded-xl border border-borde bg-surface text-xl font-medium text-principal transition active:scale-95 active:bg-elevated"
+          className="flex h-12 items-center justify-center rounded-xl border border-borde bg-surface text-xl font-medium text-principal transition active:scale-95 active:bg-elevated"
           aria-label={t === 'del' ? 'Borrar' : t}
         >
           {t === 'del' ? (
